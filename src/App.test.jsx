@@ -6,6 +6,10 @@ import routes from './profile/routes.json';
 import home from './profile/home.json';
 import projects from './profile/projects.json';
 
+// Section pages are lazy-loaded; a cold or busy run can take longer than
+// findBy*'s 1s default to render them.
+const LAZY_PAGE = { timeout: 3000 };
+
 const renderAt = (path) => {
   window.history.pushState({}, '', path);
   return render(<App />);
@@ -26,7 +30,7 @@ test('renders the home page', () => {
 test.each(routes.sections)('renders the $headerTitle page at $path', async ({ path, headerTitle }) => {
   renderAt(path);
 
-  expect(await screen.findByRole('heading', { level: 1, name: headerTitle }))
+  expect(await screen.findByRole('heading', { level: 1, name: headerTitle }, LAZY_PAGE))
     .toBeInTheDocument();
 });
 
@@ -63,7 +67,7 @@ test('reveals the remaining projects on "show more"', async () => {
   renderAt('/projects');
   const lastProject = projects.projects[projects.projects.length - 1].title;
 
-  await screen.findByRole('heading', { level: 1, name: 'Projects' });
+  await screen.findByRole('heading', { level: 1, name: 'Projects' }, LAZY_PAGE);
 
   if (projects.projects.length <= 6) {
     expect(screen.queryByRole('button', { name: /show more/i })).not.toBeInTheDocument();
@@ -79,7 +83,7 @@ test('reveals the remaining projects on "show more"', async () => {
 test('shows the resume inline with download and print actions', async () => {
   renderAt('/resume');
 
-  await screen.findByRole('heading', { level: 1, name: 'Resume' });
+  await screen.findByRole('heading', { level: 1, name: 'Resume' }, LAZY_PAGE);
 
   expect(screen.getByTitle(/resume/i)).toHaveAttribute(
     'src',
